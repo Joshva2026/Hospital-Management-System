@@ -1,0 +1,33 @@
+<div class="vx-display">
+  <div class="vx-d-head">
+    <div class="vx-d-brand">
+      <span class="vx-d-brand-icon"><i class="fa-solid fa-hospital"></i></span>
+      <div>
+        <h1 class="vx-d-title">MARY Hospital</h1>
+        <p class="vx-d-sub">{{ 'queue.title' | tr }}</p>
+      </div>
+    </div>
+    <div class="vx-d-meta">
+      <div class="vx-live">Live</div>
+      <div ng-if="updatedAt">{{ 'queue.updated' | tr }} {{updatedAt | date:'h:mm:ss a'}}</div>
+    </div>
+  </div>
+
+  <div class="vx-d-alert" ng-if="error">{{ error | tr }}</div>
+
+  <div class="vx-d-grid" ng-if="rows.length > 0">
+    <div class="vx-d-card" ng-repeat="r in rows">
+      <p class="vx-d-doc">{{r.doctor_name}}</p>
+      <div class="vx-d-label">{{ 'queue.nowServing' | tr }}</div>
+      <div class="vx-d-now" ng-class="{'is-empty': !r.now_serving}">{{r.now_serving || '—'}}</div>
+      <div class="vx-d-label">{{ 'queue.next' | tr }}</div>
+      <div class="vx-d-next">
+        <span ng-repeat="n in r.waiting">{{n}}</span>
+        <span class="vx-d-none" ng-if="r.waiting.length === 0">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="vx-d-foot" ng-if="rows.length === 0 && !error">{{ 'queue.empty' | tr }}</div>
+  <div class="vx-d-foot">Please keep your token number ready. You will be called in order.</div>
+</div>

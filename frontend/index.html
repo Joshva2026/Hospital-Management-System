@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.3/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/visual.css">
+  <link rel="stylesheet" href="css/reference.css">
   <style>
     [ng\:cloak], [ng-cloak], [data-ng-cloak], [x-ng-cloak], .ng-cloak, .x-ng-cloak {
       display: none !important;
@@ -34,159 +36,12 @@
         </a>
 
         <!-- 2. Desktop Navigation Menu -->
-        <nav class="topbar-nav d-none d-lg-flex" aria-label="Main Navigation">
-          <!-- Dashboard link -->
-          <a href="#!/dashboard" class="topbar-nav-link" ng-class="{active: isActive('/dashboard')}">
-            <i class="fa-solid fa-gauge-high"></i>
-            <span>Dashboard</span>
-          </a>
-
-          <!-- Patients link -->
-          <a href="#!/patients" class="topbar-nav-link" ng-class="{active: isActive('/patients')}">
-            <i class="fa-solid fa-users"></i>
-            <span>Patients</span>
-          </a>
-
-          <!-- OPD Dropdown -->
-          <div class="topbar-dropdown" ng-class="{open: activeDropdown === 'opd'}">
-            <button type="button" class="topbar-nav-link topbar-dropdown-toggle"
-              ng-class="{active: isActive('/visits') || isActive('/appointments')}"
-              ng-click="toggleDropdown('opd', $event)"
-              ng-keydown="onDropdownKey($event, 'opd')"
-              aria-haspopup="true" aria-expanded="{{activeDropdown === 'opd'}}">
-              <i class="fa-solid fa-stethoscope"></i>
-              <span>OPD</span>
-              <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
-            </button>
-            <div class="topbar-dropdown-menu" role="menu">
-              <div class="dropdown-header-title">Outpatient Department</div>
-              <a href="#!/visits" class="dropdown-item-card" ng-class="{active: isActive('/visits')}" ng-click="closeDropdowns()">
-                <div class="item-icon-box"><i class="fa-solid fa-hospital-user"></i></div>
-                <div class="item-text">
-                  <strong class="item-title">OPD / Visits</strong>
-                  <span class="item-desc">Patient consultations and clinical triage</span>
-                </div>
-              </a>
-              <a href="#!/appointments" class="dropdown-item-card" ng-class="{active: isActive('/appointments')}" ng-click="closeDropdowns()">
-                <div class="item-icon-box"><i class="fa-solid fa-calendar-check"></i></div>
-                <div class="item-text">
-                  <strong class="item-title">Appointments</strong>
-                  <span class="item-desc">Scheduled doctor visits &amp; slot booking</span>
-                </div>
-              </a>
-            </div>
-          </div>
-
-          <!-- Operations Dropdown -->
-          <div class="topbar-dropdown" ng-class="{open: activeDropdown === 'ops'}">
-            <button type="button" class="topbar-nav-link topbar-dropdown-toggle"
-              ng-class="{active: isActive('/wards-beds') || isActive('/doctors') || isActive('/specialities') || isActive('/discharges') || isActive('/admissions')}"
-              ng-click="toggleDropdown('ops', $event)"
-              ng-keydown="onDropdownKey($event, 'ops')"
-              aria-haspopup="true" aria-expanded="{{activeDropdown === 'ops'}}">
-              <i class="fa-solid fa-bed-pulse"></i>
-              <span>Operations</span>
-              <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
-            </button>
-            <div class="topbar-dropdown-menu" role="menu">
-              <div class="dropdown-header-title">Hospital Operations</div>
-              <a href="#!/wards-beds" class="dropdown-item-card" ng-class="{active: isActive('/wards-beds')}" ng-click="closeDropdowns()">
-                <div class="item-icon-box"><i class="fa-solid fa-bed"></i></div>
-                <div class="item-text">
-                  <strong class="item-title">Wards &amp; Beds</strong>
-                  <span class="item-desc">Live occupancy, floor status &amp; bed allocation</span>
-                </div>
-              </a>
-              <a href="#!/admissions" class="dropdown-item-card" ng-class="{active: isActive('/admissions')}" ng-click="closeDropdowns()">
-                <div class="item-icon-box"><i class="fa-solid fa-truck-medical"></i></div>
-                <div class="item-text">
-                  <strong class="item-title">Admissions</strong>
-                  <span class="item-desc">Inpatient registrations &amp; active stays</span>
-                </div>
-              </a>
-              <a href="#!/discharges" class="dropdown-item-card" ng-class="{active: isActive('/discharges')}" ng-click="closeDropdowns()">
-                <div class="item-icon-box"><i class="fa-solid fa-person-walking-arrow-right"></i></div>
-                <div class="item-text">
-                  <strong class="item-title">Discharges</strong>
-                  <span class="item-desc">Finalized releases, summaries &amp; follow-ups</span>
-                </div>
-              </a>
-              <a href="#!/doctors" class="dropdown-item-card" ng-class="{active: isActive('/doctors')}" ng-click="closeDropdowns()">
-                <div class="item-icon-box"><i class="fa-solid fa-user-doctor"></i></div>
-                <div class="item-text">
-                  <strong class="item-title">Doctors</strong>
-                  <span class="item-desc">Physician directory, availability &amp; fees</span>
-                </div>
-              </a>
-              <a href="#!/specialities" class="dropdown-item-card" ng-class="{active: isActive('/specialities')}" ng-click="closeDropdowns()">
-                <div class="item-icon-box"><i class="fa-solid fa-dna"></i></div>
-                <div class="item-text">
-                  <strong class="item-title">Specialities</strong>
-                  <span class="item-desc">Medical departments &amp; clinical divisions</span>
-                </div>
-              </a>
-            </div>
-          </div>
-
-          <!-- Reports Dropdown -->
-          <div class="topbar-dropdown" ng-class="{open: activeDropdown === 'reports'}">
-            <button type="button" class="topbar-nav-link topbar-dropdown-toggle"
-              ng-class="{active: isActive('/reports') || isActive('/analytics')}"
-              ng-click="toggleDropdown('reports', $event)"
-              ng-keydown="onDropdownKey($event, 'reports')"
-              aria-haspopup="true" aria-expanded="{{activeDropdown === 'reports'}}">
-              <i class="fa-solid fa-chart-pie"></i>
-              <span>Reports</span>
-              <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
-            </button>
-            <div class="topbar-dropdown-menu" role="menu">
-              <div class="dropdown-header-title">Reports &amp; Analytics</div>
-              <a href="#!/reports" class="dropdown-item-card" ng-class="{active: isActive('/reports')}" ng-click="closeDropdowns()">
-                <div class="item-icon-box"><i class="fa-solid fa-file-waveform"></i></div>
-                <div class="item-text">
-                  <strong class="item-title">Daily Reports</strong>
-                  <span class="item-desc">Patient vitals, daily logs &amp; progress notes</span>
-                </div>
-              </a>
-              <a href="#!/analytics" class="dropdown-item-card" ng-class="{active: isActive('/analytics')}" ng-click="closeDropdowns()">
-                <div class="item-icon-box"><i class="fa-solid fa-chart-line"></i></div>
-                <div class="item-text">
-                  <strong class="item-title">Analytics</strong>
-                  <span class="item-desc">Hospital performance, patient flow &amp; KPI trends</span>
-                </div>
-              </a>
-            </div>
-          </div>
-
-          <!-- Insights Dropdown -->
-          <div class="topbar-dropdown" ng-class="{open: activeDropdown === 'insights'}">
-            <button type="button" class="topbar-nav-link topbar-dropdown-toggle"
-              ng-class="{active: isActive('/audit-logs')}"
-              ng-click="toggleDropdown('insights', $event)"
-              ng-keydown="onDropdownKey($event, 'insights')"
-              aria-haspopup="true" aria-expanded="{{activeDropdown === 'insights'}}">
-              <i class="fa-solid fa-shield-halved"></i>
-              <span>Insights</span>
-              <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
-            </button>
-            <div class="topbar-dropdown-menu" role="menu">
-              <div class="dropdown-header-title">System Insights</div>
-              <a href="#!/audit-logs" class="dropdown-item-card" ng-class="{active: isActive('/audit-logs')}" ng-click="closeDropdowns()">
-                <div class="item-icon-box"><i class="fa-solid fa-clock-rotate-left"></i></div>
-                <div class="item-text">
-                  <strong class="item-title">Audit Logs</strong>
-                  <span class="item-desc">User access events, change tracking &amp; security</span>
-                </div>
-              </a>
-            </div>
-          </div>
-        </nav>
 
         <!-- 3. Global Search Box -->
         <div class="topbar-search-box d-none d-lg-flex" ng-controller="TopBarController">
           <i class="fa-solid fa-magnifying-glass search-icon topbar-search-icon"></i>
           <input type="text" class="topbar-search-input"
-            placeholder="Search patients, doctors..."
+            placeholder="{{ 'nav.search' | tr }}"
             aria-label="Global search"
             ng-model="query"
             ng-change="onQueryChange()"
@@ -219,6 +74,7 @@
 
         <!-- 4. Right Controls -->
         <div class="topbar-controls">
+          <lang-switch></lang-switch>
           <!-- Quick Desk Button -->
           <button type="button" class="topbar-quickdesk-btn" onclick="document.querySelector('.assistant-fab')?.click()" title="Quick Desk" aria-label="Quick Desk">
             <i class="fa-solid fa-bolt"></i>
@@ -230,14 +86,21 @@
             <i class="fa-solid" ng-class="theme === 'dark' ? 'fa-sun text-warning' : 'fa-moon'"></i>
           </button>
 
-          <!-- Notifications Button (visual) -->
-          <button type="button" class="topbar-icon-btn position-relative" aria-label="Notifications" title="Notifications">
-            <i class="fa-solid fa-bell"></i>
-            <span class="notification-indicator"></span>
-          </button>
+          <!-- Notifications -->
+          <div class="topbar-dropdown topbar-user-dropdown" ng-class="{open: activeDropdown === 'notify'}">
+            <button type="button" class="topbar-icon-btn position-relative" aria-label="Notifications" title="Notifications"
+              ng-click="toggleDropdown('notify', $event)" ng-keydown="onDropdownKey($event, 'notify')"
+              aria-haspopup="true" aria-expanded="{{activeDropdown === 'notify'}}">
+              <i class="fa-solid fa-bell"></i>
+            </button>
+            <div class="topbar-dropdown-menu dropdown-menu-end topbar-user-menu" role="menu">
+              <div class="dropdown-header-title">Notifications</div>
+              <div class="p-3 small text-muted">You're all caught up. Appointment and queue alerts will appear here once they are connected.</div>
+            </div>
+          </div>
 
           <!-- Admin User Profile Dropdown -->
-          <div class="topbar-dropdown" ng-class="{open: activeDropdown === 'user'}">
+          <div class="topbar-dropdown topbar-user-dropdown" ng-class="{open: activeDropdown === 'user'}">
             <button type="button" class="topbar-user-btn"
               ng-click="toggleDropdown('user', $event)"
               ng-keydown="onDropdownKey($event, 'user')"
@@ -300,24 +163,30 @@
       <div class="topbar-mobile-panel d-lg-none" ng-show="sidebarOpen">
         <div class="topbar-mobile-content mobile-nav-scroll">
           <a href="#!/dashboard" class="mobile-nav-link" ng-class="{active: isActive('/dashboard')}" ng-click="closeSidebar()">
-            <i class="fa-solid fa-gauge-high"></i> Dashboard
+            <i class="fa-solid fa-gauge-high"></i> {{ 'mob.dashboard' | tr }}
           </a>
           <a href="#!/patients" class="mobile-nav-link" ng-class="{active: isActive('/patients')}" ng-click="closeSidebar()">
-            <i class="fa-solid fa-users"></i> Patients
+            <i class="fa-solid fa-users"></i> {{ 'mob.patients' | tr }}
           </a>
 
           <!-- Mobile Group: OPD -->
           <div class="mobile-group">
             <button type="button" class="mobile-group-toggle" ng-click="toggleMobileGroup('opd')">
-              <span><i class="fa-solid fa-stethoscope me-2"></i> OPD</span>
+              <span><i class="fa-solid fa-stethoscope me-2"></i> {{ 'mob.opd' | tr }}</span>
               <i class="fa-solid fa-chevron-down group-arrow" ng-class="{'rotate-180': isMobileGroupOpen('opd')}"></i>
             </button>
             <div class="mobile-group-items" ng-show="isMobileGroupOpen('opd')">
               <a href="#!/visits" ng-class="{active: isActive('/visits')}" ng-click="closeSidebar()">
-                <i class="fa-solid fa-hospital-user"></i> Visits
+                <i class="fa-solid fa-hospital-user"></i> {{ 'mob.visits' | tr }}
               </a>
               <a href="#!/appointments" ng-class="{active: isActive('/appointments')}" ng-click="closeSidebar()">
-                <i class="fa-solid fa-calendar-check"></i> Appointments
+                <i class="fa-solid fa-calendar-check"></i> {{ 'mob.appointments' | tr }}
+              </a>
+              <a href="#!/billing" ng-class="{active: isActive('/billing')}" ng-click="closeSidebar()">
+                <i class="fa-solid fa-file-invoice"></i> {{ 'mob.billing' | tr }}
+              </a>
+              <a href="#!/queue" ng-class="{active: isActive('/queue')}" ng-click="closeSidebar()">
+                <i class="fa-solid fa-ticket"></i> {{ 'mob.queue' | tr }}
               </a>
             </div>
           </div>
@@ -325,24 +194,24 @@
           <!-- Mobile Group: Operations -->
           <div class="mobile-group">
             <button type="button" class="mobile-group-toggle" ng-click="toggleMobileGroup('ops')">
-              <span><i class="fa-solid fa-bed-pulse me-2"></i> Operations</span>
+              <span><i class="fa-solid fa-bed-pulse me-2"></i> {{ 'mob.operations' | tr }}</span>
               <i class="fa-solid fa-chevron-down group-arrow" ng-class="{'rotate-180': isMobileGroupOpen('ops')}"></i>
             </button>
             <div class="mobile-group-items" ng-show="isMobileGroupOpen('ops')">
               <a href="#!/wards-beds" ng-class="{active: isActive('/wards-beds')}" ng-click="closeSidebar()">
-                <i class="fa-solid fa-bed"></i> Wards &amp; Beds
+                <i class="fa-solid fa-bed"></i> {{ 'mob.wards' | tr }}
               </a>
               <a href="#!/admissions" ng-class="{active: isActive('/admissions')}" ng-click="closeSidebar()">
-                <i class="fa-solid fa-truck-medical"></i> Admissions
+                <i class="fa-solid fa-truck-medical"></i> {{ 'mob.admissions' | tr }}
               </a>
               <a href="#!/discharges" ng-class="{active: isActive('/discharges')}" ng-click="closeSidebar()">
-                <i class="fa-solid fa-person-walking-arrow-right"></i> Discharges
+                <i class="fa-solid fa-person-walking-arrow-right"></i> {{ 'mob.discharges' | tr }}
               </a>
               <a href="#!/doctors" ng-class="{active: isActive('/doctors')}" ng-click="closeSidebar()">
-                <i class="fa-solid fa-user-doctor"></i> Doctors
+                <i class="fa-solid fa-user-doctor"></i> {{ 'mob.doctors' | tr }}
               </a>
               <a href="#!/specialities" ng-class="{active: isActive('/specialities')}" ng-click="closeSidebar()">
-                <i class="fa-solid fa-dna"></i> Specialities
+                <i class="fa-solid fa-dna"></i> {{ 'mob.specialities' | tr }}
               </a>
             </div>
           </div>
@@ -350,15 +219,15 @@
           <!-- Mobile Group: Reports -->
           <div class="mobile-group">
             <button type="button" class="mobile-group-toggle" ng-click="toggleMobileGroup('reports')">
-              <span><i class="fa-solid fa-chart-pie me-2"></i> Reports</span>
+              <span><i class="fa-solid fa-chart-pie me-2"></i> {{ 'mob.reports' | tr }}</span>
               <i class="fa-solid fa-chevron-down group-arrow" ng-class="{'rotate-180': isMobileGroupOpen('reports')}"></i>
             </button>
             <div class="mobile-group-items" ng-show="isMobileGroupOpen('reports')">
               <a href="#!/reports" ng-class="{active: isActive('/reports')}" ng-click="closeSidebar()">
-                <i class="fa-solid fa-file-waveform"></i> Daily Reports
+                <i class="fa-solid fa-file-waveform"></i> {{ 'mob.daily' | tr }}
               </a>
               <a href="#!/analytics" ng-class="{active: isActive('/analytics')}" ng-click="closeSidebar()">
-                <i class="fa-solid fa-chart-line"></i> Analytics
+                <i class="fa-solid fa-chart-line"></i> {{ 'mob.analytics' | tr }}
               </a>
             </div>
           </div>
@@ -366,12 +235,12 @@
           <!-- Mobile Group: Insights -->
           <div class="mobile-group">
             <button type="button" class="mobile-group-toggle" ng-click="toggleMobileGroup('insights')">
-              <span><i class="fa-solid fa-shield-halved me-2"></i> Insights</span>
+              <span><i class="fa-solid fa-shield-halved me-2"></i> {{ 'mob.insights' | tr }}</span>
               <i class="fa-solid fa-chevron-down group-arrow" ng-class="{'rotate-180': isMobileGroupOpen('insights')}"></i>
             </button>
             <div class="mobile-group-items" ng-show="isMobileGroupOpen('insights')">
               <a href="#!/audit-logs" ng-class="{active: isActive('/audit-logs')}" ng-click="closeSidebar()">
-                <i class="fa-solid fa-clock-rotate-left"></i> Audit Logs
+                <i class="fa-solid fa-clock-rotate-left"></i> {{ 'mob.audit' | tr }}
               </a>
             </div>
           </div>
@@ -380,10 +249,10 @@
 
           <!-- Mobile Account Links -->
           <a href="#!/profile" class="mobile-nav-link" ng-class="{active: isActive('/profile')}" ng-click="closeSidebar()">
-            <i class="fa-solid fa-user"></i> My Profile
+            <i class="fa-solid fa-user"></i> {{ 'mob.profile' | tr }}
           </a>
           <button type="button" class="mobile-nav-link text-danger w-100 text-start border-0 bg-transparent" ng-click="logout(); closeSidebar()">
-            <i class="fa-solid fa-power-off"></i> Sign Out
+            <i class="fa-solid fa-power-off"></i> {{ 'mob.signout' | tr }}
           </button>
         </div>
       </div>
@@ -392,6 +261,174 @@
     </header>
 
     <!-- Main content (Handles both Public Landing and Authenticated App) -->
+    <!-- Desktop side rail: collapsed icons, expands on tap (hidden on phones) -->
+    <aside class="app-rail d-none d-lg-flex" ng-if="auth.isAuthenticated()" ng-class="{'expanded': railOpen}" aria-label="Main navigation">
+      <button type="button" class="app-rail-toggle" ng-click="toggleRail()" aria-expanded="{{railOpen}}" aria-controls="app-rail-nav"
+        aria-label="{{ (railOpen ? 'nav.collapse' : 'nav.expand') | tr }}" title="{{ (railOpen ? 'nav.collapse' : 'nav.expand') | tr }}">
+        <i class="fa-solid" ng-class="railOpen ? 'fa-xmark' : 'fa-bars'"></i>
+      </button>
+          <nav class="topbar-nav app-rail-nav" id="app-rail-nav" aria-label="Main Navigation">
+            <!-- Dashboard link -->
+            <a href="#!/dashboard" class="topbar-nav-link" ng-class="{active: isActive('/dashboard')}">
+              <i class="fa-solid fa-gauge-high"></i>
+              <span>{{ 'nav.dashboard' | tr }}</span>
+            </a>
+
+            <!-- Patients link -->
+            <a href="#!/patients" class="topbar-nav-link" ng-class="{active: isActive('/patients')}">
+              <i class="fa-solid fa-users"></i>
+              <span>{{ 'nav.patients' | tr }}</span>
+            </a>
+
+            <!-- OPD Dropdown -->
+            <div class="topbar-dropdown" ng-class="{open: activeDropdown === 'opd'}">
+              <button type="button" class="topbar-nav-link topbar-dropdown-toggle"
+                ng-class="{active: isActive('/visits') || isActive('/appointments')}"
+                ng-click="toggleDropdown('opd', $event)"
+                ng-keydown="onDropdownKey($event, 'opd')"
+                aria-haspopup="true" aria-expanded="{{activeDropdown === 'opd'}}">
+                <i class="fa-solid fa-stethoscope"></i>
+                <span>{{ 'nav.opd' | tr }}</span>
+                <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+              </button>
+              <div class="topbar-dropdown-menu" role="menu">
+                <div class="dropdown-header-title">Outpatient Department</div>
+                <a href="#!/visits" class="dropdown-item-card" ng-class="{active: isActive('/visits')}" ng-click="closeDropdowns()">
+                  <div class="item-icon-box"><i class="fa-solid fa-hospital-user"></i></div>
+                  <div class="item-text">
+                    <strong class="item-title">OPD / Visits</strong>
+                    <span class="item-desc">Patient consultations and clinical triage</span>
+                  </div>
+                </a>
+                <a href="#!/appointments" class="dropdown-item-card" ng-class="{active: isActive('/appointments')}" ng-click="closeDropdowns()">
+                  <div class="item-icon-box"><i class="fa-solid fa-calendar-check"></i></div>
+                  <div class="item-text">
+                    <strong class="item-title">Appointments</strong>
+                    <span class="item-desc">Scheduled doctor visits &amp; slot booking</span>
+                  </div>
+                </a>
+                <a href="#!/billing" class="dropdown-item-card" ng-class="{active: isActive('/billing')}" ng-click="closeDropdowns()">
+                  <div class="item-icon-box"><i class="fa-solid fa-file-invoice"></i></div>
+                  <div class="item-text">
+                    <strong class="item-title">Billing (Demo)</strong>
+                    <span class="item-desc">Sample invoices only, not real bills</span>
+                  </div>
+                </a>
+                <a href="#!/queue" class="dropdown-item-card" ng-class="{active: isActive('/queue')}" ng-click="closeDropdowns()">
+                  <div class="item-icon-box"><i class="fa-solid fa-ticket"></i></div>
+                  <div class="item-text">
+                    <strong class="item-title">Token Queue</strong>
+                    <span class="item-desc">Issue tokens and call patients</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <!-- Operations Dropdown -->
+            <div class="topbar-dropdown" ng-class="{open: activeDropdown === 'ops'}">
+              <button type="button" class="topbar-nav-link topbar-dropdown-toggle"
+                ng-class="{active: isActive('/wards-beds') || isActive('/doctors') || isActive('/specialities') || isActive('/discharges') || isActive('/admissions')}"
+                ng-click="toggleDropdown('ops', $event)"
+                ng-keydown="onDropdownKey($event, 'ops')"
+                aria-haspopup="true" aria-expanded="{{activeDropdown === 'ops'}}">
+                <i class="fa-solid fa-bed-pulse"></i>
+                <span>{{ 'nav.operations' | tr }}</span>
+                <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+              </button>
+              <div class="topbar-dropdown-menu" role="menu">
+                <div class="dropdown-header-title">Hospital Operations</div>
+                <a href="#!/wards-beds" class="dropdown-item-card" ng-class="{active: isActive('/wards-beds')}" ng-click="closeDropdowns()">
+                  <div class="item-icon-box"><i class="fa-solid fa-bed"></i></div>
+                  <div class="item-text">
+                    <strong class="item-title">Wards &amp; Beds</strong>
+                    <span class="item-desc">Live occupancy, floor status &amp; bed allocation</span>
+                  </div>
+                </a>
+                <a href="#!/admissions" class="dropdown-item-card" ng-class="{active: isActive('/admissions')}" ng-click="closeDropdowns()">
+                  <div class="item-icon-box"><i class="fa-solid fa-truck-medical"></i></div>
+                  <div class="item-text">
+                    <strong class="item-title">Admissions</strong>
+                    <span class="item-desc">Inpatient registrations &amp; active stays</span>
+                  </div>
+                </a>
+                <a href="#!/discharges" class="dropdown-item-card" ng-class="{active: isActive('/discharges')}" ng-click="closeDropdowns()">
+                  <div class="item-icon-box"><i class="fa-solid fa-person-walking-arrow-right"></i></div>
+                  <div class="item-text">
+                    <strong class="item-title">Discharges</strong>
+                    <span class="item-desc">Finalized releases, summaries &amp; follow-ups</span>
+                  </div>
+                </a>
+                <a href="#!/doctors" class="dropdown-item-card" ng-class="{active: isActive('/doctors')}" ng-click="closeDropdowns()">
+                  <div class="item-icon-box"><i class="fa-solid fa-user-doctor"></i></div>
+                  <div class="item-text">
+                    <strong class="item-title">Doctors</strong>
+                    <span class="item-desc">Physician directory, availability &amp; fees</span>
+                  </div>
+                </a>
+                <a href="#!/specialities" class="dropdown-item-card" ng-class="{active: isActive('/specialities')}" ng-click="closeDropdowns()">
+                  <div class="item-icon-box"><i class="fa-solid fa-dna"></i></div>
+                  <div class="item-text">
+                    <strong class="item-title">Specialities</strong>
+                    <span class="item-desc">Medical departments &amp; clinical divisions</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <!-- Reports Dropdown -->
+            <div class="topbar-dropdown" ng-class="{open: activeDropdown === 'reports'}">
+              <button type="button" class="topbar-nav-link topbar-dropdown-toggle"
+                ng-class="{active: isActive('/reports') || isActive('/analytics')}"
+                ng-click="toggleDropdown('reports', $event)"
+                ng-keydown="onDropdownKey($event, 'reports')"
+                aria-haspopup="true" aria-expanded="{{activeDropdown === 'reports'}}">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>{{ 'nav.reports' | tr }}</span>
+                <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+              </button>
+              <div class="topbar-dropdown-menu" role="menu">
+                <div class="dropdown-header-title">Reports &amp; Analytics</div>
+                <a href="#!/reports" class="dropdown-item-card" ng-class="{active: isActive('/reports')}" ng-click="closeDropdowns()">
+                  <div class="item-icon-box"><i class="fa-solid fa-file-waveform"></i></div>
+                  <div class="item-text">
+                    <strong class="item-title">Daily Reports</strong>
+                    <span class="item-desc">Patient vitals, daily logs &amp; progress notes</span>
+                  </div>
+                </a>
+                <a href="#!/analytics" class="dropdown-item-card" ng-class="{active: isActive('/analytics')}" ng-click="closeDropdowns()">
+                  <div class="item-icon-box"><i class="fa-solid fa-chart-line"></i></div>
+                  <div class="item-text">
+                    <strong class="item-title">Analytics</strong>
+                    <span class="item-desc">Hospital performance, patient flow &amp; KPI trends</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <!-- Insights Dropdown -->
+            <div class="topbar-dropdown" ng-class="{open: activeDropdown === 'insights'}">
+              <button type="button" class="topbar-nav-link topbar-dropdown-toggle"
+                ng-class="{active: isActive('/audit-logs')}"
+                ng-click="toggleDropdown('insights', $event)"
+                ng-keydown="onDropdownKey($event, 'insights')"
+                aria-haspopup="true" aria-expanded="{{activeDropdown === 'insights'}}">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>{{ 'nav.insights' | tr }}</span>
+                <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+              </button>
+              <div class="topbar-dropdown-menu" role="menu">
+                <div class="dropdown-header-title">System Insights</div>
+                <a href="#!/audit-logs" class="dropdown-item-card" ng-class="{active: isActive('/audit-logs')}" ng-click="closeDropdowns()">
+                  <div class="item-icon-box"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                  <div class="item-text">
+                    <strong class="item-title">Audit Logs</strong>
+                    <span class="item-desc">User access events, change tracking &amp; security</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </nav>
+    </aside>
     <main ng-class="{'main-content': auth.isAuthenticated(), 'landing-wrapper': !auth.isAuthenticated()}">
       <div class="page-title-bar" ng-if="auth.isAuthenticated()">
         <h2>{{pageTitle}}</h2>
@@ -423,6 +460,7 @@
   <script src="js/directives/landingSequence.js"></script>
   <script src="js/directives/statusBadge.directive.js"></script>
 
+  <script src="js/i18n.js"></script>
   <script src="js/controllers/root.controller.js"></script>
   <script src="js/controllers/landing.controller.js"></script>
   <script src="js/controllers/login.controller.js"></script>
@@ -440,6 +478,10 @@
   <script src="js/controllers/auditLogs.controller.js"></script>
   <script src="js/controllers/profile.controller.js"></script>
   <script src="js/controllers/assistant.controller.js"></script>
+  <script src="js/controllers/billing.controller.js"></script>
+  <script src="js/controllers/book.controller.js"></script>
+  <script src="js/controllers/queue.controller.js"></script>
+  <script src="js/controllers/queueDisplay.controller.js"></script>
 
   <div ng-if="auth.isAuthenticated()" ng-include="'partials/assistant-widget.html'"></div>
 </body>

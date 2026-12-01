@@ -1,0 +1,79 @@
+<div class="vx-queue animate-fade-in">
+  <div class="postlogin-page-header mb-0">
+    <div>
+      <div class="page-breadcrumbs"><span>OPD</span><span class="breadcrumb-sep">&gt;</span><span class="breadcrumb-active">Token Queue</span></div>
+      <h1 class="page-header-title">OPD Token Queue</h1>
+      <p class="page-header-subtitle">Issue tokens, call patients in order and mark them done.</p>
+    </div>
+    <div class="page-header-actions">
+      <a class="vx-q-link" href="#!/queue-display" target="_blank" rel="noopener"><i class="fa-solid fa-tv me-1"></i> Open waiting-room screen</a>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="vx-card vx-q-toolbar">
+    <div>
+      <label class="form-label" for="qDate">Date</label>
+      <input id="qDate" type="date" class="form-control" ng-model="dateObj" ng-change="reload()">
+    </div>
+    <div>
+      <label class="form-label" for="qDoctor">Issue a token for</label>
+      <select id="qDoctor" class="form-select" ng-model="newDoctorId" ng-options="d.doctor_id as d.doctor_name for d in doctors"></select>
+    </div>
+    <div>
+      <button type="button" class="btn btn-primary w-100" ng-click="issue()" ng-disabled="busy || !newDoctorId">
+        <i class="fa-solid fa-ticket me-1"></i> Issue token
+      </button>
+    </div>
+  </div>
+
+  <div class="vx-card vx-empty" ng-if="loading">Loading queue...</div>
+  <div class="vx-card vx-empty" ng-if="!loading && doctors.length === 0">No active doctors found.</div>
+
+  <!-- One lane per doctor -->
+  <div class="vx-lanes" ng-if="!loading && doctors.length > 0">
+    <section class="vx-card vx-lane" ng-repeat="d in doctors">
+      <div class="vx-lane-head">
+        <h2>{{d.doctor_name}}</h2>
+        <span class="vx-pill vx-pill--waiting" ng-if="waitingTokens(d.doctor_id).length">
+          <i class="fa-solid fa-user-clock"></i> {{waitingTokens(d.doctor_id).length}} waiting
+        </span>
+        <span class="vx-pill vx-pill--done" ng-if="!waitingTokens(d.doctor_id).length">Queue clear</span>
+      </div>
+
+      <div class="vx-stats">
+        <div class="vx-stat"><b>{{waitingTokens(d.doctor_id).length}}</b><small>Waiting</small></div>
+        <div class="vx-stat"><b>{{servingToken(d.doctor_id).token_no || '—'}}</b><small>Serving</small></div>
+        <div class="vx-stat"><b>{{doneCount(d.doctor_id)}}</b><small>Done</small></div>
+      </div>
+
+      <div class="vx-serving">
+        <div class="vx-serving-label">Now serving</div>
+        <div class="vx-serving-num" ng-class="{'is-empty': !servingToken(d.doctor_id)}">{{servingToken(d.doctor_id).token_no || '—'}}</div>
+      </div>
+
+      <button type="button" class="vx-call-btn" ng-click="callNext(d.doctor_id)" ng-disabled="busy || waitingTokens(d.doctor_id).length === 0">
+        <i class="fa-solid fa-bullhorn me-1"></i> Call next patient
+      </button>
+
+      <div class="vx-chips">
+        <div class="vx-chips-label">Up next</div>
+        <div class="vx-chip-row">
+          <span class="vx-chip" ng-repeat="t in waitingTokens(d.doctor_id) | limitTo:6">{{t.token_no}}</span>
+          <span class="text-muted small" ng-if="waitingTokens(d.doctor_id).length === 0">Nobody in the queue.</span>
+        </div>
+      </div>
+
+      <div class="vx-tokens">
+        <div class="vx-token-row" ng-repeat="t in recentTokens(d.doctor_id)">
+          <strong>#{{t.token_no}}</strong>
+          <span class="vx-pill" ng-class="{'vx-pill--waiting': t.status==='WAITING', 'vx-pill--called': t.status==='CALLED', 'vx-pill--done': t.status==='DONE'}">
+            {{t.status === 'WAITING' ? 'Waiting' : (t.status === 'CALLED' ? 'Serving' : 'Done')}}
+          </span>
+          <button type="button" class="vx-done-btn" ng-if="t.status !== 'DONE'" ng-click="markDone(t)">Mark done</button>
+        </div>
+        <div class="vx-token-row text-muted" ng-if="recentTokens(d.doctor_id).length === 0">No tokens yet today.</div>
+      </div>
+    </section>
+  </div>
+</div>
