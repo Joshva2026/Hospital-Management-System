@@ -311,12 +311,26 @@ router.patch(
     const { id } = req.params;
     const { status } = req.body;
     
-    const { rows } = await query('UPDATE patients SET status = $1, updated_at = NOW() WHERE patient_id = $2 RETURNING full_name', [status, id]);
-    if (!rows[0]) throw new AppError('Patient not found.', 404);
-    
-    await writeAudit(null, {
-      adminId: req.admin.adminId, action: 'UPDATE', entityType: 'PATIENT', entityId: id,
-      description: `Patient ${rows[0].full_name} (${id}) status changed to ${status}.`,
+    await withTransaction(async (client) => {
+      const { rows: patients } = await client.query(
+        'SELECT full_name FROM patients WHERE patient_id = $1 FOR NO KEY UPDATE',
+        [id]
+      );
+      if (!patients[0]) throw new AppError('Patient not found.', 404);
+
+      if (status === 'INACTIVE') {
+        const { rows: admissions } = await client.query(
+          "SELECT admission_id FROM admissions WHERE patient_id = $1 AND status = 'ADMITTED' LIMIT 1",
+          [id]
+        );
+        if (admissions.length) throw new AppError('Discharge the patient before deactivating their record.', 409);
+      }
+
+      await client.query('UPDATE patients SET status = $1, updated_at = NOW() WHERE patient_id = $2', [status, id]);
+      await writeAudit(client, {
+        adminId: req.admin.adminId, action: 'UPDATE', entityType: 'PATIENT', entityId: id,
+        description: `Patient ${patients[0].full_name} (${id}) status changed to ${status}.`,
+      });
     });
     
     res.json({ success: true, message: `Patient ${status === 'INACTIVE' ? 'deactivated' : 'activated'} successfully.` });

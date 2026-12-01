@@ -48,9 +48,8 @@ const admissionValidators = [
 
 // POST /api/admissions
 // CRITICAL FLOW (single DB transaction):
-//   1. Lock the chosen bed row (SELECT ... FOR UPDATE) so two simultaneous
-//      admission requests for the same bed cannot both succeed.
-//   2. Verify bed is still AVAILABLE and patient has no existing active admission.
+//   1. Lock the patient and reject inactive records.
+//   2. Lock the chosen bed, verify availability, and check for an active admission.
 //   3. Insert admission row (backend-generated ID).
 //   4. Flip bed -> OCCUPIED + current_patient_id.
 //   5. Flip patient -> ADMITTED.
@@ -66,6 +65,12 @@ router.post(
     const { patientId, doctorId, specialityId, wardId, bedId, admissionReason, initialCondition } = req.body;
 
     const result = await withTransaction(async (client) => {
+      // Match discharge lock order. Allow foreign-key checks from report writes.
+      const patientResult = await client.query('SELECT * FROM patients WHERE patient_id = $1 FOR NO KEY UPDATE', [patientId]);
+      const patient = patientResult.rows[0];
+      if (!patient) throw new AppError('Selected patient does not exist.', 404);
+      if (patient.status === 'INACTIVE') throw new AppError('Inactive patients cannot be admitted.', 409);
+
       // Lock the bed row for the duration of this transaction.
       const bedResult = await client.query('SELECT * FROM beds WHERE bed_id = $1 FOR UPDATE', [bedId]);
       const bed = bedResult.rows[0];
@@ -73,10 +78,6 @@ router.post(
       if (bed.status !== 'AVAILABLE') throw new AppError(`Bed ${bedId} is currently ${bed.status} and cannot be assigned.`, 409);
       if (bed.ward_id !== wardId) throw new AppError('Selected bed does not belong to the selected ward.', 422);
 
-      const patientResult = await client.query('SELECT * FROM patients WHERE patient_id = $1 FOR UPDATE', [patientId]);
-      const patient = patientResult.rows[0];
-      if (!patient) throw new AppError('Selected patient does not exist.', 404);
-      
       const activeAdm = await client.query('SELECT admission_id, ward_id, bed_id, admission_date FROM admissions WHERE patient_id = $1 AND status = $2 FOR UPDATE', [patientId, 'ADMITTED']);
       if (activeAdm.rows.length > 0) {
         return { isConflict: true, admission: activeAdm.rows[0] };

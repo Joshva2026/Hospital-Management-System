@@ -37,7 +37,7 @@ const dischargeValidators = [
 
 // POST /api/discharges
 // CRITICAL FLOW (single DB transaction):
-//   1. Lock the admission row; verify it is still ADMITTED.
+//   1. Lock patient, bed, then admission; validate status and report dates.
 //   2. Insert discharge record (backend-generated ID).
 //   3. Flip admission -> DISCHARGED, stamp discharge_date/time.
 //   4. Flip patient -> DISCHARGED.
@@ -53,10 +53,25 @@ router.post(
     const { admissionId, dischargeType, finalDiagnosis, treatmentSummary, doctorAdvice, followUpDate } = req.body;
 
     const result = await withTransaction(async (client) => {
+      const { rows: assignments } = await client.query(
+        'SELECT patient_id, bed_id FROM admissions WHERE admission_id = $1',
+        [admissionId]
+      );
+      if (!assignments[0]) throw new AppError('Admission not found.', 404);
+      const { patient_id: patientId, bed_id: bedId } = assignments[0];
+      await client.query('SELECT patient_id FROM patients WHERE patient_id = $1 FOR NO KEY UPDATE', [patientId]);
+      await client.query('SELECT bed_id FROM beds WHERE bed_id = $1 FOR UPDATE', [bedId]);
+
       const admissionResult = await client.query('SELECT * FROM admissions WHERE admission_id = $1 FOR UPDATE', [admissionId]);
       const admission = admissionResult.rows[0];
       if (!admission) throw new AppError('Admission not found.', 404);
       if (admission.status !== 'ADMITTED') throw new AppError('This admission has already been discharged.', 409);
+
+      const { rows: laterReports } = await client.query(
+        'SELECT report_id FROM daily_patient_reports WHERE admission_id = $1 AND report_date > CURRENT_DATE LIMIT 1',
+        [admissionId]
+      );
+      if (laterReports.length) throw new AppError('Correct daily reports dated after the discharge date before discharging.', 409);
 
       const dischargeId = await nextId('discharge', client);
 
