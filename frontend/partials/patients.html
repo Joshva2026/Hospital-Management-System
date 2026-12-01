@@ -130,27 +130,27 @@
       <table class="table table-hover table-striped mb-0 align-middle">
         <thead>
           <tr>
-            <th ng-click="sortBy('full_name')" style="cursor:pointer; width: 30%;" class="user-select-none">
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('full_name')))" ng-click="sortBy('full_name')" style="cursor:pointer; width: 30%;" class="user-select-none">
               Patient
               <i class="fa-solid ms-1"
                 ng-class="{'fa-arrow-up': filters.sortBy==='full_name' && filters.sortDir==='asc', 'fa-arrow-down': filters.sortBy==='full_name' && filters.sortDir==='desc', 'fa-sort opacity-50': filters.sortBy!=='full_name'}"></i>
             </th>
-            <th ng-click="sortBy('patient_id')" style="cursor:pointer" class="user-select-none">
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('patient_id')))" ng-click="sortBy('patient_id')" style="cursor:pointer" class="user-select-none">
               Contact &amp; ID
               <i class="fa-solid ms-1"
                 ng-class="{'fa-arrow-up': filters.sortBy==='patient_id' && filters.sortDir==='asc', 'fa-arrow-down': filters.sortBy==='patient_id' && filters.sortDir==='desc', 'fa-sort opacity-50': filters.sortBy!=='patient_id'}"></i>
             </th>
-            <th ng-click="sortBy('patient_type')" style="cursor:pointer" class="user-select-none">
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('patient_type')))" ng-click="sortBy('patient_type')" style="cursor:pointer" class="user-select-none">
               Type
               <i class="fa-solid ms-1"
                 ng-class="{'fa-arrow-up': filters.sortBy==='patient_type' && filters.sortDir==='asc', 'fa-arrow-down': filters.sortBy==='patient_type' && filters.sortDir==='desc', 'fa-sort opacity-50': filters.sortBy!=='patient_type'}"></i>
             </th>
-            <th ng-click="sortBy('registration_date')" style="cursor:pointer" class="user-select-none">
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('registration_date')))" ng-click="sortBy('registration_date')" style="cursor:pointer" class="user-select-none">
               Registered
               <i class="fa-solid ms-1"
                 ng-class="{'fa-arrow-up': filters.sortBy==='registration_date' && filters.sortDir==='asc', 'fa-arrow-down': filters.sortBy==='registration_date' && filters.sortDir==='desc', 'fa-sort opacity-50': filters.sortBy!=='registration_date'}"></i>
             </th>
-            <th ng-click="sortBy('status')" style="cursor:pointer" class="user-select-none">
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('status')))" ng-click="sortBy('status')" style="cursor:pointer" class="user-select-none">
               Status
               <i class="fa-solid ms-1"
                 ng-class="{'fa-arrow-up': filters.sortBy==='status' && filters.sortDir==='asc', 'fa-arrow-down': filters.sortBy==='status' && filters.sortDir==='desc', 'fa-sort opacity-50': filters.sortBy!=='status'}"></i>

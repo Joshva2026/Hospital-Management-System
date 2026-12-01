@@ -134,6 +134,10 @@
 
       $scope.submitBed = function (form) {
         if (!form || !form.$valid || $scope.saving) return;
+        if ($scope.isBedEdit && ['AVAILABLE', 'OCCUPIED', 'MAINTENANCE'].indexOf($scope.bedForm.status) === -1) {
+          ToastService.error('Invalid bed status.');
+          return;
+        }
         $scope.saving = true;
         var call = $scope.isBedEdit
           ? ApiService.put('/beds/' + $scope.bedForm.bedId, $scope.bedForm)
@@ -151,7 +155,8 @@
 
       $scope.setBedMaintenance = function (bed, $event) {
         if ($event) $event.stopPropagation();
-        ApiService.patch('/beds/' + bed.bed_id + '/status', { status: 'MAINTENANCE' }).then(function () {
+        ApiService.patch('/beds/' + (bed.bedId || bed.bed_id) + '/status', { status: 'MAINTENANCE' }).then(function (res) {
+          bed.status = res.data.status;
           ToastService.success('Bed set to maintenance.');
           loadData();
         }).catch(function (err) {
@@ -161,7 +166,8 @@
 
       $scope.setBedAvailable = function (bed, $event) {
         if ($event) $event.stopPropagation();
-        ApiService.patch('/beds/' + bed.bed_id + '/status', { status: 'AVAILABLE' }).then(function () {
+        ApiService.patch('/beds/' + (bed.bedId || bed.bed_id) + '/status', { status: 'AVAILABLE' }).then(function (res) {
+          bed.status = res.data.status;
           ToastService.success('Bed marked available.');
           loadData();
         }).catch(function (err) {

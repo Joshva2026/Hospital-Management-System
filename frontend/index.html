@@ -398,9 +398,9 @@
       </div>
 
       <!-- Global toast/alert -->
-      <div class="app-toast" ng-if="toast.message" ng-class="'toast-' + toast.type">
+      <div role="status" aria-live="polite" class="app-toast" ng-if="toast.message" ng-class="'toast-' + toast.type">
         {{toast.message}}
-        <button class="toast-close" ng-click="toast.message=null">&times;</button>
+        <button class="toast-close" aria-label="Dismiss notification" ng-click="toast.message=null">&times;</button>
       </div>
 
       <div ng-class="{'page-body': auth.isAuthenticated()}" ng-view></div>

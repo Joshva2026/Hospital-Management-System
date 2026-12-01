@@ -3164,3 +3164,28 @@ h4.fw-bold {
     border-radius: 16px;
   }
 }
+
+/* Shared operational screen readability and keyboard focus. */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--primary, #2563eb);
+  outline-offset: 3px;
+}
+.table-responsive { overscroll-behavior-x: contain; }
+.table th { vertical-align: middle; }
+.table td { line-height: 1.5; }
+.patient-profile-page .table { min-width: 680px; }
+.patient-profile-page .profile-tabs { overflow-x: auto; flex-wrap: nowrap; }
+.patient-profile-page .profile-tab { flex-shrink: 0; }
+.modal-box { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.modal-box input, .modal-box select, .modal-box textarea { min-height: 44px; }
+@media (max-width: 576px) {
+  .page-header { flex-wrap: wrap; gap: 16px; }
+  .page-header > div { min-width: 0; }
+  .modal-box { width: calc(100% - 16px); margin: 8px; }
+  .modal-box .p-4 { padding: 16px !important; }
+  .modal-footer-custom { flex-wrap: wrap; gap: 8px; }
+  .modal-footer-custom .btn { flex: 1; min-height: 44px; }
+  .patient-profile-page h3 { overflow-wrap: anywhere; }
+  .admissions-page .table { min-width: 850px; }
+  .admissions-page form .px-5 { padding-left: 20px !important; padding-right: 20px !important; }
+}

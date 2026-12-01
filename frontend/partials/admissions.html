@@ -1,4 +1,4 @@
-<div>
+<div class="admissions-page">
   <div class="page-header mb-4">
     <div class="d-flex flex-column">
       <h2 class="fw-bold mb-1" style="font-size: 2rem;">Admissions</h2>
@@ -21,6 +21,9 @@
     </div>
   </div>
 
+  <div class="alert alert-danger" role="alert" ng-if="loadError">
+    {{loadError}} <button type="button" class="btn btn-sm btn-outline-danger" ng-click="retryLoad()">Retry</button>
+  </div>
   <div class="card overflow-hidden border-0 shadow-sm rounded-4">
     <div class="p-4" ng-if="loading">
       <div class="skeleton skeleton-text" style="height: 30px; margin-bottom: 20px;"></div>
@@ -30,13 +33,13 @@
       <table class="table table-hover table-striped mb-0 align-middle">
         <thead>
           <tr>
-            <th ng-click="sortBy('admission_id')" style="cursor:pointer">ADMISSION ID <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='admission_id' && !sortReverse, 'fa-arrow-down': sortColumn==='admission_id' && sortReverse, 'fa-sort opacity-50': sortColumn!=='admission_id'}"></i></th>
-            <th ng-click="sortBy('patient_name')" style="cursor:pointer">PATIENT <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='patient_name' && !sortReverse, 'fa-arrow-down': sortColumn==='patient_name' && sortReverse, 'fa-sort opacity-50': sortColumn!=='patient_name'}"></i></th>
-            <th ng-click="sortBy('doctor_name')" style="cursor:pointer">CLINICAL <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='doctor_name' && !sortReverse, 'fa-arrow-down': sortColumn==='doctor_name' && sortReverse, 'fa-sort opacity-50': sortColumn!=='doctor_name'}"></i></th>
-            <th ng-click="sortBy('ward_name')" style="cursor:pointer">LOCATION <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='ward_name' && !sortReverse, 'fa-arrow-down': sortColumn==='ward_name' && sortReverse, 'fa-sort opacity-50': sortColumn!=='ward_name'}"></i></th>
-            <th ng-click="sortBy('admission_date')" style="cursor:pointer">DATE <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='admission_date' && !sortReverse, 'fa-arrow-down': sortColumn==='admission_date' && sortReverse, 'fa-sort opacity-50': sortColumn!=='admission_date'}"></i></th>
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('admission_id')))" ng-click="sortBy('admission_id')" style="cursor:pointer">ADMISSION ID <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='admission_id' && !sortReverse, 'fa-arrow-down': sortColumn==='admission_id' && sortReverse, 'fa-sort opacity-50': sortColumn!=='admission_id'}"></i></th>
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('patient_name')))" ng-click="sortBy('patient_name')" style="cursor:pointer">PATIENT <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='patient_name' && !sortReverse, 'fa-arrow-down': sortColumn==='patient_name' && sortReverse, 'fa-sort opacity-50': sortColumn!=='patient_name'}"></i></th>
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('doctor_name')))" ng-click="sortBy('doctor_name')" style="cursor:pointer">CLINICAL <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='doctor_name' && !sortReverse, 'fa-arrow-down': sortColumn==='doctor_name' && sortReverse, 'fa-sort opacity-50': sortColumn!=='doctor_name'}"></i></th>
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('ward_name')))" ng-click="sortBy('ward_name')" style="cursor:pointer">LOCATION <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='ward_name' && !sortReverse, 'fa-arrow-down': sortColumn==='ward_name' && sortReverse, 'fa-sort opacity-50': sortColumn!=='ward_name'}"></i></th>
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('admission_date')))" ng-click="sortBy('admission_date')" style="cursor:pointer">DATE <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='admission_date' && !sortReverse, 'fa-arrow-down': sortColumn==='admission_date' && sortReverse, 'fa-sort opacity-50': sortColumn!=='admission_date'}"></i></th>
             <th>REASON</th>
-            <th ng-click="sortBy('status')" style="cursor:pointer">STATUS <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='status' && !sortReverse, 'fa-arrow-down': sortColumn==='status' && sortReverse, 'fa-sort opacity-50': sortColumn!=='status'}"></i></th>
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('status')))" ng-click="sortBy('status')" style="cursor:pointer">STATUS <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='status' && !sortReverse, 'fa-arrow-down': sortColumn==='status' && sortReverse, 'fa-sort opacity-50': sortColumn!=='status'}"></i></th>
           </tr>
         </thead>
         <tbody>
@@ -56,7 +59,7 @@
       </table>
     </div>
 
-    <div class="empty-state animate-fade-in p-5 text-center" ng-if="!loading && !admissions.length">
+    <div class="empty-state animate-fade-in p-5 text-center" ng-if="!loading && !loadError && !admissions.length">
       <div class="d-inline-flex align-items-center justify-content-center bg-body-tertiary rounded-circle mb-3" style="width: 70px; height: 70px;">
         <i class="fa-solid fa-bed-pulse fs-2 text-muted"></i>
       </div>

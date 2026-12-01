@@ -144,7 +144,7 @@
                    'bed-tile-maintenance': b.status === 'MAINTENANCE'
                  }"
                  title="Bed {{b.bed_number}} - {{b.status}}{{b.current_patient_name ? ' (Patient: ' + b.current_patient_name + ')' : ''}}"
-                 ng-click="openEditBed(b)"
+                 ng-click="openEditBed(b)" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || openEditBed(b))"
                  tabindex="0"
                  role="button">
               <div class="bed-tile-top">

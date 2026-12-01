@@ -206,24 +206,32 @@
       $scope.data = null;
       $scope.activeTab = 'overview';
 
-      ApiService.get('/patients/' + $routeParams.id).then(function (res) {
-        $scope.data = res.data;
-        
-        // Build unified timeline
-        var tl = [];
-        tl.push({ date: new Date($scope.data.patient.registration_date), type: 'REGISTRATION', title: 'Patient Registered', desc: 'Registered as ' + $scope.data.patient.patient_type });
-        $scope.data.visits.forEach(function(v) { tl.push({ date: new Date(v.visit_date), type: 'VISIT', title: 'OPD Visit', desc: v.complaint || 'No complaint specified', doctor: v.doctor_name }); });
-        $scope.data.admissions.forEach(function(a) { tl.push({ date: new Date(a.admission_date), type: 'ADMISSION', title: 'Admitted', desc: 'Ward: ' + a.ward_name + ' / Bed: ' + a.bed_number, doctor: a.doctor_name }); });
-        $scope.data.dailyReports.forEach(function(r) { tl.push({ date: new Date(r.report_date), type: 'REPORT', title: 'Daily Report', desc: r.patient_condition + ' / Temp: ' + r.temperature }); });
-        $scope.data.discharges.forEach(function(d) { tl.push({ date: new Date(d.discharge_date), type: 'DISCHARGE', title: 'Discharged', desc: d.discharge_type }); });
-        
-        // Sort descending
-        tl.sort(function(a, b) { return b.date - a.date; });
-        $scope.timeline = tl;
-        
-      }).catch(function (err) {
-        ToastService.error(err.message);
-      }).finally(function () { $scope.loading = false; });
+      function loadProfile() {
+        $scope.loading = true;
+        $scope.loadError = null;
+        ApiService.get('/patients/' + $routeParams.id).then(function (res) {
+          $scope.data = res.data;
+
+          // Build unified timeline
+          var tl = [];
+          tl.push({ date: new Date($scope.data.patient.registration_date), type: 'REGISTRATION', title: 'Patient Registered', desc: 'Registered as ' + $scope.data.patient.patient_type });
+          $scope.data.visits.forEach(function(v) { tl.push({ date: new Date(v.visit_date), type: 'VISIT', title: 'OPD Visit', desc: v.complaint || 'No complaint specified', doctor: v.doctor_name }); });
+          $scope.data.admissions.forEach(function(a) { tl.push({ date: new Date(a.admission_date), type: 'ADMISSION', title: 'Admitted', desc: 'Ward: ' + a.ward_name + ' / Bed: ' + a.bed_number, doctor: a.doctor_name }); });
+          $scope.data.dailyReports.forEach(function(r) { tl.push({ date: new Date(r.report_date), type: 'REPORT', title: 'Daily Report', desc: r.patient_condition + ' / Temp: ' + r.temperature }); });
+          $scope.data.discharges.forEach(function(d) { tl.push({ date: new Date(d.discharge_date), type: 'DISCHARGE', title: 'Discharged', desc: d.discharge_type }); });
+
+          // Sort descending
+          tl.sort(function(a, b) { return b.date - a.date; });
+          $scope.timeline = tl;
+
+        }).catch(function (err) {
+          $scope.loadError = err.message || "Unable to load patient profile.";
+          ToastService.error($scope.loadError);
+        }).finally(function () { $scope.loading = false; });
+
+      }
+      $scope.retryProfile = loadProfile;
+      loadProfile();
 
       $scope.setTab = function (t) { $scope.activeTab = t; };
       $scope.editPatient = function () { $location.path('/patients/' + $routeParams.id + '/edit'); };

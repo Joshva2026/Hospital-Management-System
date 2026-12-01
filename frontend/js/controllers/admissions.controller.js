@@ -18,12 +18,15 @@
 
       function load() {
         $scope.loading = true;
+        $scope.loadError = null;
         var params = angular.extend({}, $scope.filters, { page: $scope.pagination.page, limit: $scope.pagination.limit });
         ApiService.get('/admissions', params).then(function (res) {
           $scope.admissions = res.data; $scope.pagination = res.pagination;
-        }).catch(function (err) { ToastService.error(err.message); })
+        }).catch(function (err) { $scope.loadError = err.message || "Unable to load admissions."; ToastService.error($scope.loadError); })
           .finally(function () { $scope.loading = false; });
       }
+
+      $scope.retryLoad = load;
 
       function loadLookups() {
         ApiService.get('/doctors', { status: 'ACTIVE' }).then(function (res) { $scope.doctors = res.data; });

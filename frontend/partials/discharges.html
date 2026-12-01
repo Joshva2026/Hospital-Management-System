@@ -19,16 +19,16 @@
       <table class="table table-hover table-striped mb-0 align-middle">
         <thead>
           <tr>
-            <th ng-click="sortBy('discharge_id')" style="cursor:pointer">
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('discharge_id')))" ng-click="sortBy('discharge_id')" style="cursor:pointer">
               DISCHARGE ID <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='discharge_id' && !sortReverse, 'fa-arrow-down': sortColumn==='discharge_id' && sortReverse, 'fa-sort opacity-50': sortColumn!=='discharge_id'}"></i>
             </th>
-            <th ng-click="sortBy('patient_name')" style="cursor:pointer">
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('patient_name')))" ng-click="sortBy('patient_name')" style="cursor:pointer">
               PATIENT <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='patient_name' && !sortReverse, 'fa-arrow-down': sortColumn==='patient_name' && sortReverse, 'fa-sort opacity-50': sortColumn!=='patient_name'}"></i>
             </th>
-            <th ng-click="sortBy('discharge_date')" style="cursor:pointer">
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('discharge_date')))" ng-click="sortBy('discharge_date')" style="cursor:pointer">
               DISCHARGE DATE <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='discharge_date' && !sortReverse, 'fa-arrow-down': sortColumn==='discharge_date' && sortReverse, 'fa-sort opacity-50': sortColumn!=='discharge_date'}"></i>
             </th>
-            <th ng-click="sortBy('discharge_type')" style="cursor:pointer">
+            <th tabindex="0" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && ($event.preventDefault() || (sortBy('discharge_type')))" ng-click="sortBy('discharge_type')" style="cursor:pointer">
               TYPE <i class="fa-solid ms-1" ng-class="{'fa-arrow-up': sortColumn==='discharge_type' && !sortReverse, 'fa-arrow-down': sortColumn==='discharge_type' && sortReverse, 'fa-sort opacity-50': sortColumn!=='discharge_type'}"></i>
             </th>
             <th>FINAL DIAGNOSIS</th>
