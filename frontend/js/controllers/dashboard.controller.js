@@ -2,10 +2,10 @@
   'use strict';
 
   angular.module('hmsApp').controller('DashboardController', [
-    '$scope', '$timeout', '$q', 'ApiService', 'ToastService',
-    function ($scope, $timeout, $q, ApiService, ToastService) {
+    '$scope', '$timeout', '$q', 'ApiService', 'ToastService', 'BedCapacityService',
+    function ($scope, $timeout, $q, ApiService, ToastService, BedCapacityService) {
       $scope.summary = null;
-      $scope.bedCapacity = getBedCapacity(null, null);
+      $scope.bedCapacity = BedCapacityService.fromCounts(null, null);
       $scope.loading = true;
       $scope.today = new Date();
       var hour = $scope.today.getHours();
@@ -27,6 +27,9 @@
       };
 
       var charts = {};
+      // Increment on every range selection and teardown. Ignore stale results,
+      // failures and pending render callbacks, not merely stale chart data.
+      var requestGeneration = 0;
 
       function destroyCharts() {
         Object.keys(charts).forEach(function (k) {
@@ -37,32 +40,9 @@
         });
       }
 
-      // Counts returned by PostgreSQL may be numeric strings. Accept only
-      // non-negative integer counts; unknown/invalid counts are not zero beds.
-      function bedCount(value) {
-        if (typeof value !== 'number' && typeof value !== 'string') return null;
-        if (typeof value === 'string' && !/^\d+$/.test(value.trim())) return null;
-        var count = Number(value);
-        return Number.isSafeInteger(count) && count >= 0 ? count : null;
-      }
-
-      function getBedCapacity(occupied, available) {
-        var occ = bedCount(occupied);
-        var free = bedCount(available);
-        var usable = occ !== null && free !== null && Number.isSafeInteger(occ + free) ? occ + free : null;
-        var hasRate = usable !== null && usable > 0;
-        return {
-          occupied: occ,
-          available: free,
-          usable: usable,
-          hasRate: hasRate,
-          rate: hasRate ? occ / usable * 100 : null,
-        };
-      }
-
       function updateSummary(summary) {
         $scope.summary = summary || {};
-        $scope.bedCapacity = getBedCapacity($scope.summary.occupied_beds, $scope.summary.available_beds);
+        $scope.bedCapacity = BedCapacityService.fromSummary($scope.summary);
       }
 
       function renderBedDonut() {
@@ -258,28 +238,34 @@
       }
 
       $scope.setRange = function (range) {
+        var generation = ++requestGeneration;
         $scope.selectedRange = range;
         if (range === 'Today') {
           $scope.loading = true;
           $scope.trends = {};
           ApiService.get('/dashboard/summary').then(function (res) {
+            if (generation !== requestGeneration) return;
             updateSummary(res.data);
             $scope.loading = false;
             // Today also renders the same donut after the ng-if creates its canvas.
             $timeout(function () {
+              if (generation !== requestGeneration) return;
               destroyCharts();
               renderBedDonut();
             }, 50);
           }).catch(function (err) {
+            if (generation !== requestGeneration) return;
+            $scope.bedCapacity = BedCapacityService.fromCounts(null, null);
+            destroyCharts();
             ToastService.error(err.message || 'Failed to load summary.');
             $scope.loading = false;
           });
         } else {
-          loadData(range);
+          loadData(range, generation);
         }
       };
 
-      function loadData(days) {
+      function loadData(days, generation) {
         $scope.loading = true;
         $q.all([
           ApiService.get('/dashboard/summary'),
@@ -289,6 +275,7 @@
           ApiService.get('/dashboard/charts/speciality-distribution'),
           ApiService.get('/dashboard/charts/bed-occupancy'),
         ]).then(function (results) {
+          if (generation !== requestGeneration) return;
           updateSummary(results[0].data);
           var trend = results[1].data || [];
           var admDis = results[2].data || [];
@@ -359,8 +346,8 @@
           // Ward rates use the same usable-bed denominator as the summary.
           // Maintenance remains a separate category in the per-ward bar chart.
           $scope.wardStats = bedOcc.map(function (w) {
-            var beds = getBedCapacity(w.occupied, w.available);
-            var maint = bedCount(w.maintenance);
+            var beds = BedCapacityService.fromCounts(w.occupied, w.available);
+            var maint = BedCapacityService.count(w.maintenance);
             var rate = beds.rate;
             return {
               ward_name: w.ward_name,
@@ -380,6 +367,7 @@
           $scope.loading = false;
 
           $timeout(function () {
+            if (generation !== requestGeneration) return;
             destroyCharts();
 
             // 1. Daily Trend
@@ -505,16 +493,24 @@
             renderBedDonut();
           }, 50);
         }).catch(function (err) {
+          if (generation !== requestGeneration) return;
+          $scope.bedCapacity = BedCapacityService.fromCounts(null, null);
+          $scope.wardStats = [];
+          $scope.emptyCharts.bedOcc = true;
+          destroyCharts();
           ToastService.error(err.message || 'Failed to load dashboard.');
           $scope.loading = false;
         });
       }
 
       // Initial load
-      loadData($scope.selectedRange);
+      $scope.setRange($scope.selectedRange);
       loadActivity();
 
-      $scope.$on('$destroy', destroyCharts);
+      $scope.$on('$destroy', function () {
+        ++requestGeneration;
+        destroyCharts();
+      });
     },
   ]);
 })();

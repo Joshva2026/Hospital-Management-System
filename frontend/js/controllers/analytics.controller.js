@@ -2,15 +2,23 @@
   'use strict';
 
   angular.module('hmsApp').controller('AnalyticsController', [
-    '$scope', '$timeout', '$q', 'ApiService', 'ToastService',
-    function ($scope, $timeout, $q, ApiService, ToastService) {
+    '$scope', '$timeout', '$q', 'ApiService', 'ToastService', 'BedCapacityService',
+    function ($scope, $timeout, $q, ApiService, ToastService, BedCapacityService) {
       $scope.loading = true;
       $scope.doctorWorkload = [];
       $scope.summary = {};
+      $scope.bedCapacity = BedCapacityService.fromSummary(null);
+      $scope.hasWardBedData = false;
       $scope.selectedRange = 14;
       var charts = {};
+      var requestGeneration = 0;
 
-      function destroyCharts() { Object.keys(charts).forEach(function (k) { if (charts[k]) charts[k].destroy(); }); }
+      function destroyCharts() {
+        Object.keys(charts).forEach(function (k) {
+          if (charts[k]) charts[k].destroy();
+          charts[k] = null;
+        });
+      }
 
       function renderLine(id, labels, datasets) {
         var ctx = document.getElementById(id);
@@ -49,13 +57,14 @@
       }
 
       $scope.setRange = function(range) {
+        var generation = ++requestGeneration;
         $scope.selectedRange = range;
         var daysParam = parseInt(range, 10);
         var monthsParam = Math.ceil(daysParam / 30) || 1;
-        loadData(daysParam, monthsParam);
+        loadData(daysParam, monthsParam, generation);
       };
 
-      function loadData(days, months) {
+      function loadData(days, months, generation) {
         $scope.loading = true;
         
         $q.all([
@@ -70,21 +79,34 @@
           ApiService.get('/dashboard/charts/speciality-distribution'),
           ApiService.get('/dashboard/charts/bed-occupancy'),
         ]).then(function (results) {
+          if (generation !== requestGeneration) return;
           $scope.doctorWorkload = results[0].data;
           var apptStatus = results[1].data;
           var regTrend = results[2].data;
           var dischargeTypes = results[3].data;
           
-          $scope.summary = results[4].data;
+          $scope.summary = results[4].data || {};
+          $scope.bedCapacity = BedCapacityService.fromSummary($scope.summary);
           var dashTrend = results[5].data;
           var admDis = results[6].data;
           var typeDist = results[7].data;
           var specDist = results[8].data;
-          var bedOcc = results[9].data;
+          var bedOcc = (results[9].data || []).map(function (ward) {
+            return {
+              ward_name: ward.ward_name,
+              occupied: BedCapacityService.count(ward.occupied),
+              available: BedCapacityService.count(ward.available),
+              maintenance: BedCapacityService.count(ward.maintenance),
+            };
+          });
+          $scope.hasWardBedData = bedOcc.some(function (ward) {
+            return ward.occupied > 0 || ward.available > 0 || ward.maintenance > 0;
+          });
 
           $scope.loading = false;
 
           $timeout(function () {
+            if (generation !== requestGeneration) return;
             destroyCharts();
 
             // Section A: Patient Activity
@@ -119,7 +141,7 @@
               true);
 
             // Section D: Bed Intelligence
-            charts.bedOcc = renderBar('chartBedOcc',
+            if ($scope.hasWardBedData) charts.bedOcc = renderBar('chartBedOcc',
               bedOcc.map(function (d) { return d.ward_name; }),
               [
                 { label: 'Occupied', data: bedOcc.map(function (d) { return d.occupied; }), backgroundColor: '#c0392b' },
@@ -143,13 +165,23 @@
               dischargeTypes.map(function (d) { return d.count; }));
               
           }, 50);
-        }).catch(function (err) { ToastService.error(err.message || "Failed to load analytics."); $scope.loading = false; });
+        }).catch(function (err) {
+          if (generation !== requestGeneration) return;
+          $scope.bedCapacity = BedCapacityService.fromSummary(null);
+          $scope.hasWardBedData = false;
+          destroyCharts();
+          ToastService.error(err.message || "Failed to load analytics.");
+          $scope.loading = false;
+        });
       }
 
       // Initial load
       $scope.setRange($scope.selectedRange);
 
-      $scope.$on('$destroy', destroyCharts);
+      $scope.$on('$destroy', function () {
+        ++requestGeneration;
+        destroyCharts();
+      });
     },
   ]);
 })();
