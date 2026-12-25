@@ -87,11 +87,12 @@
         <div class="ref-kpi h-100">
           <div class="ref-kpi-top">
             <span class="ref-kpi-icon ref-tone-amber"><i class="fa-solid fa-bed"></i></span>
-            <span class="ref-pill ref-pill-flat">{{ ((summary.occupied_beds / ((summary.occupied_beds + summary.available_beds) || 1)) * 100) | number:0 }}% {{'dash.occupancyPct' | tr}}</span>
+            <span class="ref-pill ref-pill-flat" ng-if="bedCapacity.hasRate">{{bedCapacity.rate | number:0}}% {{'dash.usableOccupancy' | tr}}</span>
           </div>
-          <div class="ref-kpi-value">{{summary.occupied_beds}}</div>
+          <div class="ref-kpi-value">{{bedCapacity.occupied === null ? '—' : bedCapacity.occupied}}</div>
           <div class="ref-kpi-label">{{'dash.occupied' | tr}}</div>
-          <div class="progress ref-bar"><div class="progress-bar" role="progressbar" ng-style="{'width': ((summary.occupied_beds / ((summary.occupied_beds + summary.available_beds) || 1)) * 100) + '%'}"></div></div>
+          <div class="progress ref-bar" ng-if="bedCapacity.hasRate"><div class="progress-bar" role="progressbar" aria-label="{{'dash.usableOccupancy' | tr}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{bedCapacity.rate | number:0}}" ng-style="{'width': bedCapacity.rate + '%'}"></div></div>
+          <div class="ref-kpi-foot">{{'dash.usableBeds' | tr}}: {{bedCapacity.usable === null ? '—' : bedCapacity.usable}}</div>
         </div>
       </div>
       <div class="col-6 col-xl-3">
@@ -99,7 +100,7 @@
           <div class="ref-kpi-top">
             <span class="ref-kpi-icon ref-tone-violet"><i class="fa-solid fa-hospital-user"></i></span>
           </div>
-          <div class="ref-kpi-value">{{summary.available_beds}}</div>
+          <div class="ref-kpi-value">{{bedCapacity.available === null ? '—' : bedCapacity.available}}</div>
           <div class="ref-kpi-label">{{'dash.available' | tr}}</div>
           <div class="ref-kpi-foot">{{'dash.kpi.availableBeds' | tr}} · {{'dash.cap.free' | tr}}</div>
         </div>
@@ -134,21 +135,22 @@
           <div class="ref-panel-head">
             <h2 class="ref-panel-title">{{'dash.section.beds' | tr}}</h2>
           </div>
-          <div class="ref-donut-wrap" ng-if="(summary.occupied_beds + summary.available_beds) > 0">
+          <div class="ref-donut-wrap" ng-if="bedCapacity.hasRate">
             <div class="ref-donut">
-              <canvas id="chartBedDonut" aria-label="{{'dash.occupancyPct' | tr}}" role="img"></canvas>
+              <canvas id="chartBedDonut" aria-label="{{(bedCapacity.rate | number:0) + '% ' + ('dash.usableOccupancy' | tr)}}" role="img"></canvas>
               <div class="ref-donut-center">
-                <div class="ref-donut-pct">{{ ((summary.occupied_beds / ((summary.occupied_beds + summary.available_beds) || 1)) * 100) | number:0 }}%</div>
+                <div class="ref-donut-pct">{{bedCapacity.rate | number:0}}%</div>
                 <div class="ref-donut-sub">{{'dash.occupied' | tr}}</div>
               </div>
             </div>
             <ul class="ref-list">
-              <li><span><i class="ref-dot" style="background:#005bb5"></i>{{'dash.occupied' | tr}}</span><b>{{summary.occupied_beds}}</b></li>
-              <li><span><i class="ref-dot" style="background:#cfe2fb"></i>{{'dash.available' | tr}}</span><b>{{summary.available_beds}}</b></li>
-              <li><span><i class="ref-dot ref-dot-none"></i>{{'dash.totalBeds' | tr}}</span><b>{{summary.occupied_beds + summary.available_beds}}</b></li>
+              <li><span><i class="ref-dot" style="background:#005bb5"></i>{{'dash.occupied' | tr}}</span><b>{{bedCapacity.occupied === null ? '—' : bedCapacity.occupied}}</b></li>
+              <li><span><i class="ref-dot" style="background:#cfe2fb"></i>{{'dash.available' | tr}}</span><b>{{bedCapacity.available === null ? '—' : bedCapacity.available}}</b></li>
+              <li><span><i class="ref-dot ref-dot-none"></i>{{'dash.usableBeds' | tr}}</span><b>{{bedCapacity.usable === null ? '—' : bedCapacity.usable}}</b></li>
             </ul>
           </div>
-          <p class="text-muted text-center mb-0" ng-if="(summary.occupied_beds + summary.available_beds) === 0" style="font-size: 14px;">{{'dash.empty.beds' | tr}}</p>
+          <p class="text-muted text-center mb-0" ng-if="!bedCapacity.hasRate" style="font-size: 14px;">{{ (bedCapacity.usable === 0 ? 'dash.noUsableBeds' : 'dash.bedCountsUnavailable') | tr }}</p>
+          <p class="text-muted small mt-2 mb-0">{{'dash.usableBedsDefinition' | tr}}</p>
         </section>
       </div>
     </div>
@@ -220,28 +222,31 @@
               <div class="row g-4 align-items-center mb-4 pb-4 border-bottom">
                 <div class="col-md-3 text-center border-end">
                   <div class="fs-1 fw-bold text-body" style="letter-spacing: -1px;">
-                    {{ ((summary.occupied_beds / ((summary.occupied_beds + summary.available_beds) || 1)) * 100) | number:0 }}<span class="fs-4">%</span>
+                    <span ng-if="bedCapacity.hasRate">{{bedCapacity.rate | number:0}}<span class="fs-4">%</span></span><span ng-if="!bedCapacity.hasRate">—</span>
                   </div>
-                  <div class="text-muted fw-medium text-uppercase mt-1" style="font-size: 11px; letter-spacing: 1px;">Overall Occupancy</div>
+                  <div class="text-muted fw-medium text-uppercase mt-1" style="font-size: 11px; letter-spacing: 1px;">{{'dash.usableOccupancy' | tr}}</div>
                 </div>
                 <div class="col-md-9">
                   <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted fw-medium small">Total Bed Utilization</span>
-                    <span class="text-body fw-bold small">{{summary.occupied_beds}} / {{summary.occupied_beds + summary.available_beds}} Beds Occupied</span>
+                    <span class="text-muted fw-medium small">{{'dash.usableBeds' | tr}}</span>
+                    <span class="text-body fw-bold small">{{bedCapacity.occupied === null ? '—' : bedCapacity.occupied}} / {{bedCapacity.usable === null ? '—' : bedCapacity.usable}} {{'dash.usableBedsOccupied' | tr}}</span>
                   </div>
-                  <div class="progress mb-3" style="height: 12px; border-radius: 6px;">
+                  <div class="progress mb-3" ng-if="bedCapacity.hasRate" style="height: 12px; border-radius: 6px;">
                     <div class="progress-bar bg-primary" role="progressbar"
-                      ng-style="{ 'width': ((summary.occupied_beds / ((summary.occupied_beds + summary.available_beds) || 1)) * 100) + '%' }">
+                      aria-label="{{'dash.usableOccupancy' | tr}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{bedCapacity.rate | number:0}}"
+                      ng-style="{ 'width': bedCapacity.rate + '%' }">
                     </div>
                   </div>
+                  <p class="text-muted small mb-2">{{'dash.usableBedsDefinition' | tr}}</p>
+                  <p class="text-muted small mb-2" ng-if="!bedCapacity.hasRate">{{ (bedCapacity.usable === 0 ? 'dash.noUsableBeds' : 'dash.bedCountsUnavailable') | tr }}</p>
                   <div class="d-flex gap-4">
                     <div class="d-flex align-items-center gap-2">
                       <span class="rounded-circle bg-danger" style="width: 10px; height: 10px;"></span>
-                      <span class="text-muted small">Occupied: <strong class="text-body">{{summary.occupied_beds}}</strong></span>
+                      <span class="text-muted small">Occupied: <strong class="text-body">{{bedCapacity.occupied === null ? '—' : bedCapacity.occupied}}</strong></span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                       <span class="rounded-circle bg-success" style="width: 10px; height: 10px;"></span>
-                      <span class="text-muted small">Available: <strong class="text-body">{{summary.available_beds}}</strong></span>
+                      <span class="text-muted small">Available: <strong class="text-body">{{bedCapacity.available === null ? '—' : bedCapacity.available}}</strong></span>
                     </div>
                   </div>
                 </div>
@@ -255,12 +260,12 @@
                     <div class="p-3 rounded-3 border bg-body-tertiary">
                       <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="fw-semibold text-body" style="font-size: 13.5px;">{{w.ward_name}}</span>
-                        <span class="fw-bold" ng-class="w.rate >= 100 ? 'text-danger' : (w.rate >= 80 ? 'text-warning' : 'text-success')" style="font-size: 13px;">{{w.rate}}%</span>
+                        <span class="fw-bold" ng-class="!w.hasRate ? 'text-muted' : (w.rate >= 100 ? 'text-danger' : (w.rate >= 80 ? 'text-warning' : 'text-success'))" style="font-size: 13px;"><span ng-if="w.hasRate">{{w.rate | number:0}}%</span><span ng-if="!w.hasRate">—</span></span>
                       </div>
-                      <div class="progress mb-2" style="height: 8px; border-radius: 4px; background: rgba(0,0,0,0.06);">
-                        <div class="progress-bar" ng-class="w.colorClass" role="progressbar" ng-style="{'width': w.rate + '%'}"></div>
+                      <div class="progress mb-2" ng-if="w.hasRate" style="height: 8px; border-radius: 4px; background: rgba(0,0,0,0.06);">
+                        <div class="progress-bar" ng-class="w.colorClass" role="progressbar" aria-label="{{'dash.usableOccupancy' | tr}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{w.rate | number:0}}" ng-style="{'width': w.rate + '%'}"></div>
                       </div>
-                      <div class="text-muted small" style="font-size: 12px;">{{w.statusText}}</div>
+                      <div class="text-muted small" style="font-size: 12px;">{{w.occupied === null ? '—' : w.occupied}} / {{w.usable === null ? '—' : w.usable}} {{'dash.usableBedsOccupied' | tr}} · {{'dash.maintenance' | tr}}: {{w.maintenance === null ? '—' : w.maintenance}}</div>
                     </div>
                   </div>
                 </div>

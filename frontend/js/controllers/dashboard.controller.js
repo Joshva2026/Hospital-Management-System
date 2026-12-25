@@ -5,6 +5,7 @@
     '$scope', '$timeout', '$q', 'ApiService', 'ToastService',
     function ($scope, $timeout, $q, ApiService, ToastService) {
       $scope.summary = null;
+      $scope.bedCapacity = getBedCapacity(null, null);
       $scope.loading = true;
       $scope.today = new Date();
       var hour = $scope.today.getHours();
@@ -34,6 +35,43 @@
             charts[k] = null;
           }
         });
+      }
+
+      // Counts returned by PostgreSQL may be numeric strings. Accept only
+      // non-negative integer counts; unknown/invalid counts are not zero beds.
+      function bedCount(value) {
+        if (typeof value !== 'number' && typeof value !== 'string') return null;
+        if (typeof value === 'string' && !/^\d+$/.test(value.trim())) return null;
+        var count = Number(value);
+        return Number.isSafeInteger(count) && count >= 0 ? count : null;
+      }
+
+      function getBedCapacity(occupied, available) {
+        var occ = bedCount(occupied);
+        var free = bedCount(available);
+        var usable = occ !== null && free !== null && Number.isSafeInteger(occ + free) ? occ + free : null;
+        var hasRate = usable !== null && usable > 0;
+        return {
+          occupied: occ,
+          available: free,
+          usable: usable,
+          hasRate: hasRate,
+          rate: hasRate ? occ / usable * 100 : null,
+        };
+      }
+
+      function updateSummary(summary) {
+        $scope.summary = summary || {};
+        $scope.bedCapacity = getBedCapacity($scope.summary.occupied_beds, $scope.summary.available_beds);
+      }
+
+      function renderBedDonut() {
+        if (charts.bedDonut) charts.bedDonut.destroy();
+        charts.bedDonut = null;
+        var beds = $scope.bedCapacity;
+        if (beds.hasRate) {
+          charts.bedDonut = renderPieChart('chartBedDonut', ['Occupied', 'Available'], [beds.occupied, beds.available], ['#005bb5', '#cfe2fb']);
+        }
       }
 
       // Helper: Format date strings/timestamps as "Nov 2"
@@ -225,8 +263,13 @@
           $scope.loading = true;
           $scope.trends = {};
           ApiService.get('/dashboard/summary').then(function (res) {
-            $scope.summary = res.data;
+            updateSummary(res.data);
             $scope.loading = false;
+            // Today also renders the same donut after the ng-if creates its canvas.
+            $timeout(function () {
+              destroyCharts();
+              renderBedDonut();
+            }, 50);
           }).catch(function (err) {
             ToastService.error(err.message || 'Failed to load summary.');
             $scope.loading = false;
@@ -246,7 +289,7 @@
           ApiService.get('/dashboard/charts/speciality-distribution'),
           ApiService.get('/dashboard/charts/bed-occupancy'),
         ]).then(function (results) {
-          $scope.summary = results[0].data;
+          updateSummary(results[0].data);
           var trend = results[1].data || [];
           var admDis = results[2].data || [];
           var typeDist = results[3].data || [];
@@ -313,31 +356,25 @@
           });
           $scope.emptyCharts.specDist = !hasSpec;
 
-          // Ward occupancy calculations
-          var hasBedOcc = bedOcc.some(function (w) {
-            return (Number(w.occupied) || 0) > 0 || (Number(w.available) || 0) > 0 || (Number(w.maintenance) || 0) > 0;
-          });
-          $scope.emptyCharts.bedOcc = !hasBedOcc;
-
+          // Ward rates use the same usable-bed denominator as the summary.
+          // Maintenance remains a separate category in the per-ward bar chart.
           $scope.wardStats = bedOcc.map(function (w) {
-            var occ = Number(w.occupied) || 0;
-            var avail = Number(w.available) || 0;
-            var maint = Number(w.maintenance) || 0;
-            var total = occ + avail + maint;
-            var rate = total > 0 ? Math.round((occ / total) * 100) : 0;
-            var colorClass = rate >= 100 ? 'bg-danger' : (rate >= 80 ? 'bg-warning' : 'bg-success');
-            var bedsPlural = total === 1 ? '1 bed' : total + ' beds';
-            var statusText = occ + ' of ' + bedsPlural + ' occupied';
+            var beds = getBedCapacity(w.occupied, w.available);
+            var maint = bedCount(w.maintenance);
+            var rate = beds.rate;
             return {
               ward_name: w.ward_name,
-              occupied: occ,
-              available: avail,
+              occupied: beds.occupied,
+              available: beds.available,
               maintenance: maint,
-              total: total,
+              usable: beds.usable,
+              hasRate: beds.hasRate,
               rate: rate,
-              colorClass: colorClass,
-              statusText: statusText,
+              colorClass: !beds.hasRate ? 'bg-secondary' : (rate >= 100 ? 'bg-danger' : (rate >= 80 ? 'bg-warning' : 'bg-success')),
             };
+          });
+          $scope.emptyCharts.bedOcc = !$scope.wardStats.some(function (w) {
+            return w.occupied > 0 || w.available > 0 || w.maintenance > 0;
           });
 
           $scope.loading = false;
@@ -452,11 +489,11 @@
             // 5. Ward Bed Occupancy Breakdown Chart
             if (!$scope.emptyCharts.bedOcc) {
               charts.bedOcc = renderBarChart('chartBedOcc',
-                bedOcc.map(function (d) { return d.ward_name; }),
+                $scope.wardStats.map(function (d) { return d.ward_name; }),
                 [
-                  { label: 'Occupied', data: bedOcc.map(function (d) { return Number(d.occupied) || 0; }), backgroundColor: '#ef4444', borderRadius: 4 },
-                  { label: 'Available', data: bedOcc.map(function (d) { return Number(d.available) || 0; }), backgroundColor: '#10b981', borderRadius: 4 },
-                  { label: 'Maintenance', data: bedOcc.map(function (d) { return Number(d.maintenance) || 0; }), backgroundColor: '#f59e0b', borderRadius: 4 },
+                  { label: 'Occupied', data: $scope.wardStats.map(function (d) { return d.occupied; }), backgroundColor: '#ef4444', borderRadius: 4 },
+                  { label: 'Available', data: $scope.wardStats.map(function (d) { return d.available; }), backgroundColor: '#10b981', borderRadius: 4 },
+                  { label: 'Maintenance', data: $scope.wardStats.map(function (d) { return d.maintenance; }), backgroundColor: '#f59e0b', borderRadius: 4 },
                 ],
                 true);
             }
@@ -465,11 +502,7 @@
             charts.sparkOpd = renderSpark('sparkOpd', trend.map(function (x) { return Number(x.opd_visits) || 0; }), '#10b981');
 
             // Bed occupancy donut
-            var occ = Number($scope.summary.occupied_beds) || 0;
-            var free = Number($scope.summary.available_beds) || 0;
-            if (occ + free > 0) {
-              charts.bedDonut = renderPieChart('chartBedDonut', ['Occupied', 'Available'], [occ, free], ['#005bb5', '#cfe2fb']);
-            }
+            renderBedDonut();
           }, 50);
         }).catch(function (err) {
           ToastService.error(err.message || 'Failed to load dashboard.');
